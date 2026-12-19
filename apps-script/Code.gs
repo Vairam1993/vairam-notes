@@ -122,14 +122,18 @@ function doPost(event) {
     );
   }
 
+  let stage = "opening the spreadsheet";
   try {
+    stage = "opening the spreadsheet";
     const spreadsheet = getSpreadsheet_();
     const noteRows = spreadsheet.getSheetByName(SHEETS.notes).getDataRange().getValues();
+    stage = "finding the selected note";
     const note = noteRows.slice(1).find((row) => String(row[0]) === noteId);
     if (!note || !note[4]) {
       return HtmlService.createHtmlOutput("<h2>Note not found</h2><p>Please return to the notes page.</p>");
     }
 
+    stage = "checking access to the PDF";
     const file = DriveApp.getFileById(String(note[4]).trim());
     if (file.isTrashed()) {
       return HtmlService.createHtmlOutput("<h2>Note unavailable</h2><p>Please contact your instructor.</p>");
@@ -142,6 +146,7 @@ function doPost(event) {
     }
 
     const lock = LockService.getScriptLock();
+    stage = "saving the download record";
     lock.waitLock(10000);
     try {
       const now = new Date();
@@ -159,6 +164,7 @@ function doPost(event) {
       lock.releaseLock();
     }
 
+    stage = "preparing the download page";
     const fileId = String(note[4]).trim();
     const downloadUrl = `https://drive.google.com/uc?export=download&id=${encodeURIComponent(fileId)}`;
     return HtmlService.createHtmlOutput(
@@ -170,7 +176,8 @@ function doPost(event) {
   } catch (error) {
     console.error("Could not record/download note:", error);
     return HtmlService.createHtmlOutput(
-      "<h2>Download unavailable</h2><p>Please try again later or contact your instructor.</p>",
+      `<h2>Download unavailable</h2><p>The request failed while ${escapeHtml_(stage)}.</p>`
+      + "<p>Please send this message to your instructor. Check the Downloads sheet before retrying; your details may already have been recorded.</p>",
     );
   }
 }
