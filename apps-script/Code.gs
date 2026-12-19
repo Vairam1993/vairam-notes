@@ -58,7 +58,9 @@ function doGet(event) {
         .setMimeType(ContentService.MimeType.JAVASCRIPT);
     } catch (error) {
       console.error("Could not load notes:", error);
-      const payload = JSON.stringify({ error: "Could not load notes." });
+      const payload = JSON.stringify({
+        error: error.message || "Could not load notes. Check the Notes sheet and Drive file access.",
+      });
       return ContentService.createTextOutput(`${callback}(${payload});`)
         .setMimeType(ContentService.MimeType.JAVASCRIPT);
     }
@@ -69,33 +71,50 @@ function doGet(event) {
 }
 
 function getNotes_() {
-  const spreadsheet = getSpreadsheet_();
-  const noteRows = spreadsheet.getSheetByName(SHEETS.notes).getDataRange().getValues();
-  const countRows = spreadsheet.getSheetByName(SHEETS.counts).getDataRange().getValues();
-  const counts = {};
-  countRows.slice(1).forEach((row) => {
-    if (row[0]) counts[String(row[0])] = Number(row[1]) || 0;
-  });
+  let stage = "opening the spreadsheet";
+  try {
+    const spreadsheet = getSpreadsheet_();
+    stage = "reading the Notes tab";
+    const notesSheet = spreadsheet.getSheetByName(SHEETS.notes);
+    if (!notesSheet) throw new Error("The Notes tab is missing. Run setupSheets.");
+    const noteRows = notesSheet.getDataRange().getValues();
 
-  return noteRows.slice(1)
-    .filter((row) => row[0] && row[1] && row[2] && row[4])
-    .map((row) => {
-      const fileId = driveFileId_(row[4]);
-      if (!fileId) throw new Error("The Notes row has an invalid Google Drive file ID or URL.");
-      const file = DriveApp.getFileById(fileId);
-      const updated = row[5] instanceof Date
-        ? Utilities.formatDate(row[5], Session.getScriptTimeZone(), "MMM d, yyyy")
-        : String(row[5] || "");
-      return {
-        id: String(row[0]),
-        title: String(row[1]),
-        course: String(row[2]),
-        description: String(row[3] || ""),
-        updated,
-        size: file.getSize(),
-        downloads: counts[String(row[0])] || 0,
-      };
+    stage = "reading the Counts tab";
+    const countsSheet = spreadsheet.getSheetByName(SHEETS.counts);
+    if (!countsSheet) throw new Error("The Counts tab is missing. Run setupSheets.");
+    const countRows = countsSheet.getDataRange().getValues();
+    const counts = {};
+    countRows.slice(1).forEach((row) => {
+      if (row[0]) counts[String(row[0])] = Number(row[1]) || 0;
     });
+
+    return noteRows.slice(1)
+      .map((row, index) => ({ row, rowNumber: index + 2 }))
+      .filter(({ row }) => row[0] && row[1] && row[2] && row[4])
+      .map(({ row, rowNumber }) => {
+        stage = `reading the Drive file on Notes row ${rowNumber}`;
+        const fileId = driveFileId_(row[4]);
+        if (!fileId) {
+          throw new Error(`Notes row ${rowNumber} needs a Drive file ID or sharing URL in column E.`);
+        }
+        const file = DriveApp.getFileById(fileId);
+        const updated = row[5] instanceof Date
+          ? Utilities.formatDate(row[5], Session.getScriptTimeZone(), "MMM d, yyyy")
+          : String(row[5] || "");
+        return {
+          id: String(row[0]),
+          title: String(row[1]),
+          course: String(row[2]),
+          description: String(row[3] || ""),
+          updated,
+          size: file.getSize(),
+          downloads: counts[String(row[0])] || 0,
+        };
+      });
+  } catch (error) {
+    console.error("Notes lookup failed while " + stage + ":", error);
+    throw new Error(`Could not load notes while ${stage}. Check the tab or Drive link, then retry.`);
+  }
 }
 
 function doPost(event) {
