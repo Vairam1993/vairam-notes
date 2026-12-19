@@ -169,9 +169,9 @@ function doPost(event) {
     const downloadUrl = `https://drive.google.com/uc?export=download&id=${encodeURIComponent(fileId)}`;
     return HtmlService.createHtmlOutput(
       `<main style="font:16px Aptos,Segoe UI,sans-serif;max-width:560px;margin:48px auto;padding:24px;color:#18263b">`
-      + `<h2>Details recorded</h2><p>Your instructor has recorded access to <strong>${escapeHtml_(String(note[1]))}</strong>.</p>`
-      + `<p><a style="display:inline-block;padding:12px 16px;background:#183b69;color:white;border-radius:5px;text-decoration:none" href="${downloadUrl}">Download PDF</a></p>`
-      + "<p>You can close this tab when the download starts.</p></main>",
+      + `<meta http-equiv="refresh" content="1;url=${escapeHtml_(downloadUrl)}">`
+      + `<h2>Details recorded</h2><p>Opening <strong>${escapeHtml_(String(note[1]))}</strong>…</p>`
+      + `<p>If the PDF does not open automatically, <a href="${escapeHtml_(downloadUrl)}">open it here</a>.</p></main>`,
     ).setTitle("Your notes are ready");
   } catch (error) {
     console.error("Could not record/download note:", error);
