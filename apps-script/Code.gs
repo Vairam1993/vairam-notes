@@ -189,13 +189,15 @@ function doPost(event) {
       lock.releaseLock();
     }
 
-    stage = "preparing the download page";
-    const downloadUrl = `https://drive.google.com/uc?export=download&id=${encodeURIComponent(fileId)}`;
+    stage = "preparing the Drive link page";
+    const savedDriveUrl = String(note[4]).trim();
+    const driveUrl = savedDriveUrl.startsWith("https://drive.google.com/")
+      ? savedDriveUrl
+      : `https://drive.google.com/file/d/${encodeURIComponent(fileId)}/view`;
     return HtmlService.createHtmlOutput(
       `<main style="font:16px Aptos,Segoe UI,sans-serif;max-width:560px;margin:48px auto;padding:24px;color:#18263b">`
-      + `<meta http-equiv="refresh" content="1;url=${escapeHtml_(downloadUrl)}">`
-      + `<h2>Details recorded</h2><p>Opening <strong>${escapeHtml_(String(note[1]))}</strong>…</p>`
-      + `<p>If the PDF does not open automatically, <a href="${escapeHtml_(downloadUrl)}">open it here</a>.</p></main>`,
+      + `<h2>Details recorded</h2><p><strong>${escapeHtml_(String(note[1]))}</strong> is ready in Google Drive.</p>`
+      + `<p><a target="_top" href="${escapeHtml_(driveUrl)}">Open the note in Google Drive</a></p></main>`,
     ).setTitle("Your notes are ready");
   } catch (error) {
     console.error("Could not record/download note:", error);
