@@ -1,0 +1,205 @@
+const SHEETS = {
+  notes: "Notes",
+  downloads: "Downloads",
+  counts: "Counts",
+};
+
+function onOpen() {
+  SpreadsheetApp.getUi()
+    .createMenu("Lecture notes")
+    .addItem("Set up sheets", "setupSheets")
+    .addToUi();
+}
+
+function setupSheets() {
+  const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+  const properties = PropertiesService.getScriptProperties();
+  properties.setProperty("SPREADSHEET_ID", spreadsheet.getId());
+
+  const notes = getOrCreateSheet_(spreadsheet, SHEETS.notes, [
+    "Note ID", "Title", "Course", "Description", "Drive file ID", "Updated",
+  ]);
+  const downloads = getOrCreateSheet_(spreadsheet, SHEETS.downloads, [
+    "Downloaded at (UTC)", "Student name", "Roll number", "Institution",
+    "Country", "Note ID", "Note title",
+  ]);
+  getOrCreateSheet_(spreadsheet, SHEETS.counts, [
+    "Note ID", "Lifetime downloads",
+  ]);
+
+  [notes, downloads].forEach((sheet) => sheet.setFrozenRows(1));
+  spreadsheet.toast("Notes, Downloads, and Counts sheets are ready.");
+}
+
+function getOrCreateSheet_(spreadsheet, name, headers) {
+  let sheet = spreadsheet.getSheetByName(name);
+  if (!sheet) sheet = spreadsheet.insertSheet(name);
+  if (sheet.getLastRow() === 0) {
+    sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+    sheet.getRange(1, 1, 1, headers.length).setFontWeight("bold");
+  }
+  return sheet;
+}
+
+function getSpreadsheet_() {
+  const id = PropertiesService.getScriptProperties().getProperty("SPREADSHEET_ID");
+  if (!id) throw new Error("Open the spreadsheet and choose Lecture notes → Set up sheets first.");
+  return SpreadsheetApp.openById(id);
+}
+
+function doGet(event) {
+  const callback = event && event.parameter && event.parameter.callback;
+  if (event && event.parameter && event.parameter.action === "notes") {
+    if (callback !== "lectureNotesCallback") {
+      return ContentService.createTextOutput("Invalid callback.");
+    }
+    try {
+      const payload = JSON.stringify(getNotes_());
+      return ContentService.createTextOutput(`${callback}(${payload});`)
+        .setMimeType(ContentService.MimeType.JAVASCRIPT);
+    } catch (error) {
+      const payload = JSON.stringify({ error: "Could not load notes." });
+      return ContentService.createTextOutput(`${callback}(${payload});`)
+        .setMimeType(ContentService.MimeType.JAVASCRIPT);
+    }
+  }
+  return HtmlService.createHtmlOutput(
+    "Lecture notes service is running. Use the student site to browse and download notes.",
+  );
+}
+
+function getNotes_() {
+  const spreadsheet = getSpreadsheet_();
+  const noteRows = spreadsheet.getSheetByName(SHEETS.notes).getDataRange().getValues();
+  const countRows = spreadsheet.getSheetByName(SHEETS.counts).getDataRange().getValues();
+  const counts = {};
+  countRows.slice(1).forEach((row) => {
+    if (row[0]) counts[String(row[0])] = Number(row[1]) || 0;
+  });
+
+  return noteRows.slice(1)
+    .filter((row) => row[0] && row[1] && row[2] && row[4])
+    .map((row) => {
+      const file = DriveApp.getFileById(String(row[4]).trim());
+      const updated = row[5] instanceof Date
+        ? Utilities.formatDate(row[5], Session.getScriptTimeZone(), "MMM d, yyyy")
+        : String(row[5] || "");
+      return {
+        id: String(row[0]),
+        title: String(row[1]),
+        course: String(row[2]),
+        description: String(row[3] || ""),
+        updated,
+        size: file.getSize(),
+        downloads: counts[String(row[0])] || 0,
+      };
+    });
+}
+
+function doPost(event) {
+  const parameters = event && event.parameter ? event.parameter : {};
+  if (parameters.action !== "download") {
+    return HtmlService.createHtmlOutput("Invalid request.");
+  }
+
+  const student = {
+    name: cleanField_(parameters.name, 120),
+    rollNumber: cleanField_(parameters.roll_number, 80),
+    institution: cleanField_(parameters.institution, 200),
+    country: cleanField_(parameters.country, 120),
+  };
+  const noteId = String(parameters.note_id || "").trim();
+  if (
+    !student.name
+    || !student.rollNumber
+    || !student.institution
+    || !student.country
+    || parameters.consent !== "yes"
+    || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(noteId)
+  ) {
+    return HtmlService.createHtmlOutput(
+      "<h2>Details required</h2><p>Please return to the notes page and complete every field and the consent checkbox.</p>",
+    );
+  }
+
+  try {
+    const spreadsheet = getSpreadsheet_();
+    const noteRows = spreadsheet.getSheetByName(SHEETS.notes).getDataRange().getValues();
+    const note = noteRows.slice(1).find((row) => String(row[0]) === noteId);
+    if (!note || !note[4]) {
+      return HtmlService.createHtmlOutput("<h2>Note not found</h2><p>Please return to the notes page.</p>");
+    }
+
+    const file = DriveApp.getFileById(String(note[4]).trim());
+    if (file.isTrashed()) {
+      return HtmlService.createHtmlOutput("<h2>Note unavailable</h2><p>Please contact your instructor.</p>");
+    }
+    const access = file.getSharingAccess();
+    if (access !== DriveApp.Access.ANYONE_WITH_LINK && access !== DriveApp.Access.ANYONE) {
+      return HtmlService.createHtmlOutput(
+        "<h2>Note not shared</h2><p>Your instructor needs to set this PDF to “Anyone with the link can view” in Google Drive.</p>",
+      );
+    }
+
+    const lock = LockService.getScriptLock();
+    lock.waitLock(10000);
+    try {
+      const now = new Date();
+      spreadsheet.getSheetByName(SHEETS.downloads).appendRow([
+        now,
+        safeSheetText_(student.name),
+        safeSheetText_(student.rollNumber),
+        safeSheetText_(student.institution),
+        safeSheetText_(student.country),
+        noteId,
+        safeSheetText_(String(note[1])),
+      ]);
+      incrementCount_(spreadsheet.getSheetByName(SHEETS.counts), noteId);
+    } finally {
+      lock.releaseLock();
+    }
+
+    const downloadUrl = `https://drive.google.com/uc?export=download&id=${encodeURIComponent(String(note[4]).trim())}`;
+    return HtmlService.createHtmlOutput(
+      `<main style="font:16px system-ui,sans-serif;max-width:560px;margin:48px auto;padding:24px;color:#1c2926">`
+      + `<h2>Details recorded</h2><p>Your instructor has recorded access to <strong>${escapeHtml_(String(note[1]))}</strong>.</p>`
+      + `<p><a style="display:inline-block;padding:12px 16px;background:#245c4b;color:white;border-radius:5px;text-decoration:none" href="${downloadUrl}">Download PDF</a></p>`
+      + "<p>You can close this tab when the download starts.</p></main>",
+    ).setTitle("Your notes are ready");
+  } catch (error) {
+    return HtmlService.createHtmlOutput(
+      "<h2>Download unavailable</h2><p>Please try again later or contact your instructor.</p>",
+    );
+  }
+}
+
+function cleanField_(value, maximumLength) {
+  const field = String(value || "").trim();
+  if (!field || field.length > maximumLength || /[\u0000-\u001f\u007f]/.test(field)) return "";
+  return field;
+}
+
+function safeSheetText_(value) {
+  return /^[=+\-@]/.test(value) ? `'${value}` : value;
+}
+
+function incrementCount_(sheet, noteId) {
+  const values = sheet.getDataRange().getValues();
+  for (let row = 1; row < values.length; row += 1) {
+    if (String(values[row][0]) === noteId) {
+      sheet.getRange(row + 1, 2).setValue((Number(values[row][1]) || 0) + 1);
+      return;
+    }
+  }
+  sheet.appendRow([noteId, 1]);
+}
+
+function escapeHtml_(value) {
+  return value.replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  })[character]);
+}

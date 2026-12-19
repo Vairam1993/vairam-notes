@@ -100,7 +100,7 @@ h2 { margin-bottom: 7px; font-size: 30px; font-weight: 600; letter-spacing: -1.5
 .note-date { color: #a3aaa4; font-size: 9px; }
 .file-meta { color: #8a948d; font-size: 9px; text-align: center; }
 .file-format { display: inline-block; margin-bottom: 5px; padding: 4px 5px; border-radius: 3px; background: #eaf0e9; color: #4a7157; font-size: 7px; font-weight: 700; letter-spacing: .5px; }
-.download-action { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 33px; padding: 0 11px; border: 1px solid #dce5dc; border-radius: 4px; background: #f3f6f1; color: var(--green); font-size: 9px; font-weight: 700; transition: background .2s, border-color .2s; }
+.download-action { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 33px; padding: 0 11px; border: 1px solid #dce5dc; border-radius: 4px; background: #f3f6f1; color: var(--green); font-size: 9px; font-weight: 700; cursor: pointer; transition: background .2s, border-color .2s; }
 .download-action:hover { border-color: #b9cbbd; background: #e9f0e8; }
 .download-action svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .download-action:focus-visible, a:focus-visible, button:focus-visible { outline: 3px solid #b1c9b8; outline-offset: 3px; }

@@ -1,4 +1,4 @@
-const API_BASE = (window.NOTES_API_BASE || "").replace(/\/+$/, "");
+const SCRIPT_URL = (window.LECTURE_NOTES_SCRIPT_URL || "").trim();
 const noteList = document.querySelector("#note-list");
 const emptyState = document.querySelector("#empty-state");
 const searchInput = document.querySelector("#search");
@@ -12,10 +12,7 @@ const downloadError = document.querySelector("#download-error");
 const submitDownload = document.querySelector("#submit-download");
 
 let notes = [];
-
-function apiUrl(path) {
-  return `${API_BASE}${path}`;
-}
+let submittingDownload = false;
 
 function formatSize(bytes) {
   if (bytes < 1024) return `${bytes} B`;
@@ -94,9 +91,9 @@ function renderNotes() {
     metadata.className = "file-meta";
     const format = document.createElement("span");
     format.className = "file-format";
-    format.textContent = note.format;
+    format.textContent = "PDF";
     const size = document.createElement("div");
-    size.textContent = formatSize(note.size);
+    size.textContent = formatSize(note.size || 0);
     metadata.append(format, size);
     row.append(metadata);
 
@@ -105,58 +102,85 @@ function renderNotes() {
     button.type = "button";
     button.dataset.noteId = note.id;
     button.setAttribute("aria-label", `Download ${note.title}; downloaded ${note.downloads} times`);
-    button.innerHTML = `${makeDownloadIcon()}<span>${note.downloads.toLocaleString()}</span>`;
+    button.innerHTML = `${makeDownloadIcon()}<span>${Number(note.downloads || 0).toLocaleString()}</span>`;
     row.append(button);
     noteList.append(row);
   }
 }
 
 function fillCourseFilter() {
+  courseFilter.replaceChildren(new Option("All courses", "all"));
   const courses = [...new Set(notes.map((note) => note.course))].sort((a, b) => a.localeCompare(b));
   for (const course of courses) {
-    const option = document.createElement("option");
-    option.value = course;
-    option.textContent = course;
-    courseFilter.append(option);
+    courseFilter.add(new Option(course, course));
   }
 }
 
-async function loadNotes() {
-  try {
-    const response = await fetch(apiUrl("/api/notes"), { cache: "no-store" });
-    if (!response.ok) throw new Error(`Notes request failed (${response.status})`);
-    notes = await response.json();
-    fillCourseFilter();
-    renderNotes();
-  } catch (error) {
-    console.error("Could not load lecture notes:", error);
+function loadNotes() {
+  if (!SCRIPT_URL) {
     noteList.hidden = true;
     emptyState.hidden = true;
+    loadError.textContent = "The instructor is setting up the free notes service. Please check back soon.";
     loadError.hidden = false;
     countValue.textContent = "—";
     countLabel.textContent = "resources";
+    return;
   }
+
+  loadError.hidden = true;
+  const script = document.createElement("script");
+  const timeout = window.setTimeout(() => finish({ error: "The notes service did not respond." }), 15000);
+  let completed = false;
+
+  function finish(response) {
+    if (completed) return;
+    completed = true;
+    window.clearTimeout(timeout);
+    script.remove();
+    delete window.lectureNotesCallback;
+    if (!Array.isArray(response)) {
+      noteList.hidden = true;
+      emptyState.hidden = true;
+      loadError.textContent = response?.error || "We couldn't load the notes right now. Please try again later.";
+      loadError.hidden = false;
+      countValue.textContent = "—";
+      countLabel.textContent = "resources";
+      return;
+    }
+    notes = response;
+    fillCourseFilter();
+    renderNotes();
+  }
+
+  window.lectureNotesCallback = finish;
+  script.onerror = () => finish({ error: "We couldn't connect to the notes service." });
+  script.src = `${SCRIPT_URL}?action=notes&callback=lectureNotesCallback&t=${Date.now()}`;
+  script.referrerPolicy = "no-referrer";
+  document.head.append(script);
 }
 
 function openDownloadDialog(noteId) {
-  downloadForm.action = apiUrl(`/download/${encodeURIComponent(noteId)}`);
+  if (!SCRIPT_URL) {
+    loadError.textContent = "The instructor is setting up the free notes service. Please check back soon.";
+    loadError.hidden = false;
+    return;
+  }
+  downloadForm.action = `${SCRIPT_URL}?action=download`;
+  downloadForm.target = "_blank";
+  let noteIdField = downloadForm.querySelector('input[name="note_id"]');
+  if (!noteIdField) {
+    noteIdField = document.createElement("input");
+    noteIdField.type = "hidden";
+    noteIdField.name = "note_id";
+    downloadForm.append(noteIdField);
+  }
+  noteIdField.value = noteId;
   downloadError.hidden = true;
   downloadError.textContent = "";
   downloadForm.reset();
+  noteIdField.value = noteId;
   downloadDialog.showModal();
   downloadForm.elements.name.focus();
-}
-
-function showFormError(message) {
-  downloadError.textContent = message;
-  downloadError.hidden = false;
-}
-
-function responseFilename(response) {
-  const disposition = response.headers.get("Content-Disposition") || "";
-  const utf8Name = disposition.match(/filename\*=UTF-8''([^;]+)/i)?.[1];
-  if (utf8Name) return decodeURIComponent(utf8Name);
-  return disposition.match(/filename="?([^";]+)"?/i)?.[1] || "lecture-notes.pdf";
 }
 
 noteList.addEventListener("click", (event) => {
@@ -164,40 +188,22 @@ noteList.addEventListener("click", (event) => {
   if (button) openDownloadDialog(button.dataset.noteId);
 });
 
-downloadForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
+downloadForm.addEventListener("submit", () => {
+  submittingDownload = true;
   submitDownload.disabled = true;
   downloadError.hidden = true;
-  try {
-    const response = await fetch(downloadForm.action, {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
-      body: new URLSearchParams(new FormData(downloadForm)),
-      cache: "no-store",
-    });
-    if (!response.ok) {
-      const result = await response.json().catch(() => ({}));
-      throw new Error(result.error || "We couldn't record your details or download that note.");
-    }
-    const file = await response.blob();
-    const objectUrl = URL.createObjectURL(file);
-    const link = document.createElement("a");
-    link.href = objectUrl;
-    link.download = responseFilename(response);
-    document.body.append(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+  window.setTimeout(() => {
     downloadDialog.close();
     downloadForm.reset();
-    await loadNotes();
-  } catch (error) {
-    showFormError(error.message);
-  } finally {
+    submittingDownload = false;
     submitDownload.disabled = false;
-  }
+    loadNotes();
+  }, 2500);
 });
 
+downloadDialog.addEventListener("close", () => {
+  if (!submittingDownload) downloadForm.reset();
+});
 document.querySelector("#close-download-dialog").addEventListener("click", () => downloadDialog.close());
 document.querySelector("#cancel-download").addEventListener("click", () => downloadDialog.close());
 searchInput.addEventListener("input", renderNotes);

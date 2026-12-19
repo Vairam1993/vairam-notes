@@ -1,1 +1,1 @@
-window.NOTES_API_BASE = "";
+window.LECTURE_NOTES_SCRIPT_URL = "";

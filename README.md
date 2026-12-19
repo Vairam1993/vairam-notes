@@ -1,48 +1,55 @@
-# Lecture notes
+# Lecture notes — free setup
 
-Students use a GitHub Pages site to browse notes. The Python API runs on Render,
-where student details, download totals, and uploaded PDFs stay on a private,
-persistent disk. The server uses only Python's standard library.
+The public site runs on GitHub Pages. A Google Apps Script bound to a private
+Google Sheet records downloads, keeps per-note totals, and lets you export the
+sheet as Excel. PDFs are stored in Google Drive. This uses free account tiers
+and is subject to Google storage and Apps Script quotas.
 
-## Local development
+## Set up the private Google Sheet
 
-```sh
-python3 server.py
-```
+1. Create a Google Sheet in your own account. Keep it private.
+2. Open **Extensions → Apps Script**, replace the editor contents with
+   `apps-script/Code.gs`, and save.
+3. Return to the sheet and reload it. Choose **Lecture notes → Set up sheets**
+   from the new menu and approve the requested Google permissions.
+4. Add rows to the **Notes** tab with columns:
+   `Note ID | Title | Course | Description | Drive file ID | Updated`.
+   Use a lowercase, hyphen-separated ID, such as `week-1-introduction`.
+5. Upload each PDF to your Google Drive. Set sharing to **Anyone with the link
+   → Viewer**, then copy its file ID into the Notes tab. The file ID is the
+   text after `/d/` in its Drive URL.
+6. In Apps Script, choose **Deploy → New deployment → Web app**. Set **Execute
+   as** to *Me* and **Who has access** to *Anyone*, then deploy. Copy the web
+   app URL ending in `/exec`.
 
-Open <http://localhost:8000>. To access the protected admin page locally, set
-`ADMIN_PASSWORD` to a secret at least 16 characters long and visit `/admin`.
+The spreadsheet stays private; students only see note titles and aggregate
+counts. The Apps Script web app runs as you and writes download rows to the
+sheet.
 
-## Publishing
+## Connect and publish the site
 
-1. Create a GitHub repository named `lecture-notes` and add this project.
-2. In repository **Settings → Pages**, choose deploy from branch `main` and the
-   `/docs` folder. The Pages URL will be
-   `https://vairam1993.github.io/lecture-notes/`.
-3. Replace the empty `NOTES_API_BASE` value in `docs/config.js` with the Render
-   service URL after deployment.
-4. Create a Render Blueprint from the same repository using `render.yaml`.
-   Set `ADMIN_PASSWORD` in Render to a strong secret (at least 16 characters).
-   The configured persistent disk is required for student records and notes.
+1. Open `docs/config.js` in the GitHub repository and set
+   `window.LECTURE_NOTES_SCRIPT_URL` to the Apps Script `/exec` URL. Save the
+   file.
+2. In the repository, open **Settings → Pages**. Choose **Deploy from a
+   branch**, then select `main` and `/docs`.
+3. The site address will be `https://vairam1993.github.io/vairam-notes/`.
 
-GitHub Pages is static; it does not receive or store student data. The API only
-accepts browser requests from `https://vairam1993.github.io`. Keep the Render
-service at one instance while using its SQLite database.
+## Student records and Excel
 
-## Add and manage notes
+Before each download, students enter their name, roll number, institution, and
+country and agree to the notice. Each submission adds a row to the private
+**Downloads** sheet and increments the per-note lifetime count in **Counts**.
+Records stay until you delete them. To get an Excel file, use **File → Download
+→ Microsoft Excel (.xlsx)** in the Google Sheet. Delete rows from **Downloads**
+when you no longer need the identifiable student data; **Counts** keeps the
+aggregate totals.
 
-After Render is deployed, open `https://<your-render-service>.onrender.com/admin`
-and sign in with username `instructor` and the `ADMIN_PASSWORD` you set in
-Render. Upload a PDF (up to 25 MB), enter its title and course, and submit. The
-PDF is saved on Render's private persistent disk, not in the Pages repository.
+## Free-tier and access notes
 
-## Student records and Excel export
-
-Before each download, students must enter their name, roll number, institution,
-and country and agree to the notice. The private database records those fields,
-the note, and the download time. Records are retained until you clear them on
-the admin page. The Excel workbook has a detail sheet and a totals-by-note
-sheet. Clearing student details does not reset aggregate download counters.
-
-Set a strong admin password and do not share it with students. The export and
-note-management page require that password.
+The setup has no monthly hosting charge within the free-tier quotas. Google
+Drive storage and Apps Script usage are limited by your account's free quota.
+For a student to open a PDF, Drive sharing must be **Anyone with the link**.
+That means this form logs downloads but is not strict access control: a student
+could share the Drive link and someone else could use it without submitting
+the form. The form does not collect an IP address.
