@@ -1,4 +1,5 @@
-const SCRIPT_URL = (window.LECTURE_NOTES_SCRIPT_URL || "").trim();
+const GOOGLE_FORM_URL = (window.GOOGLE_FORM_URL || "").trim();
+const GOOGLE_FORM_NOTE_FIELD = (window.GOOGLE_FORM_NOTE_FIELD || "").trim();
 const noteList = document.querySelector("#note-list");
 const emptyState = document.querySelector("#empty-state");
 const searchInput = document.querySelector("#search");
@@ -7,12 +8,12 @@ const countValue = document.querySelector("#note-count");
 const countLabel = document.querySelector("#note-count-label");
 const loadError = document.querySelector("#load-error");
 const downloadDialog = document.querySelector("#download-dialog");
-const downloadForm = document.querySelector("#download-form");
-const downloadError = document.querySelector("#download-error");
-const submitDownload = document.querySelector("#submit-download");
+const studentFormLink = document.querySelector("#student-form-link");
+const downloadFileLink = document.querySelector("#download-file-link");
+const submittedConfirmation = document.querySelector("#submitted-confirmation");
+const selectedNote = document.querySelector("#selected-note");
 
 let notes = [];
-let submittingDownload = false;
 
 function formatSize(bytes) {
   if (bytes < 1024) return `${bytes} B`;
@@ -91,7 +92,7 @@ function renderNotes() {
     metadata.className = "file-meta";
     const format = document.createElement("span");
     format.className = "file-format";
-    format.textContent = "PDF";
+    format.textContent = note.format || "PDF";
     const size = document.createElement("div");
     size.textContent = formatSize(note.size || 0);
     metadata.append(format, size);
@@ -101,8 +102,8 @@ function renderNotes() {
     button.className = "download-action";
     button.type = "button";
     button.dataset.noteId = note.id;
-    button.setAttribute("aria-label", `Download ${note.title}; downloaded ${note.downloads} times`);
-    button.innerHTML = `${makeDownloadIcon()}<span>${Number(note.downloads || 0).toLocaleString()}</span>`;
+    button.setAttribute("aria-label", `Get ${note.title}`);
+    button.innerHTML = `${makeDownloadIcon()}<span>Get notes</span>`;
     row.append(button);
     noteList.append(row);
   }
@@ -111,98 +112,72 @@ function renderNotes() {
 function fillCourseFilter() {
   courseFilter.replaceChildren(new Option("All courses", "all"));
   const courses = [...new Set(notes.map((note) => note.course))].sort((a, b) => a.localeCompare(b));
-  for (const course of courses) {
-    courseFilter.add(new Option(course, course));
-  }
+  for (const course of courses) courseFilter.add(new Option(course, course));
 }
 
-function loadNotes() {
-  if (!SCRIPT_URL) {
+async function loadNotes() {
+  try {
+    const response = await fetch("./notes.json", { cache: "no-store" });
+    if (!response.ok) throw new Error(`Notes request failed (${response.status})`);
+    const catalog = await response.json();
+    if (!Array.isArray(catalog)) throw new Error("The notes catalog must be a list.");
+    notes = catalog.filter((note) => {
+      return note && typeof note.id === "string" && typeof note.title === "string"
+        && typeof note.course === "string" && typeof note.file === "string"
+        && !note.file.startsWith("/") && !note.file.split("/").includes("..");
+    });
+    loadError.hidden = true;
+    fillCourseFilter();
+    renderNotes();
+  } catch (error) {
+    console.error("Could not load lecture notes:", error);
     noteList.hidden = true;
     emptyState.hidden = true;
-    loadError.textContent = "The instructor is setting up the free notes service. Please check back soon.";
+    loadError.textContent = "We couldn't load the notes right now. Please refresh the page to try again.";
     loadError.hidden = false;
     countValue.textContent = "—";
     countLabel.textContent = "resources";
-    return;
   }
-
-  loadError.hidden = true;
-  const script = document.createElement("script");
-  const timeout = window.setTimeout(() => finish({ error: "The notes service did not respond." }), 15000);
-  let completed = false;
-
-  function finish(response) {
-    if (completed) return;
-    completed = true;
-    window.clearTimeout(timeout);
-    script.remove();
-    delete window.lectureNotesCallback;
-    if (!Array.isArray(response)) {
-      noteList.hidden = true;
-      emptyState.hidden = true;
-      loadError.textContent = response?.error || "We couldn't load the notes right now. Please try again later.";
-      loadError.hidden = false;
-      countValue.textContent = "—";
-      countLabel.textContent = "resources";
-      return;
-    }
-    notes = response;
-    fillCourseFilter();
-    renderNotes();
-  }
-
-  window.lectureNotesCallback = finish;
-  script.onerror = () => finish({ error: "We couldn't connect to the notes service." });
-  script.src = `${SCRIPT_URL}?action=notes&callback=lectureNotesCallback&t=${Date.now()}`;
-  script.referrerPolicy = "no-referrer";
-  document.head.append(script);
 }
 
-function openDownloadDialog(noteId) {
-  if (!SCRIPT_URL) {
-    loadError.textContent = "The instructor is setting up the free notes service. Please check back soon.";
+function openDownloadDialog(note) {
+  if (!GOOGLE_FORM_URL) {
+    loadError.textContent = "The instructor is setting up the student details form. Please check back soon.";
     loadError.hidden = false;
     return;
   }
-  downloadForm.action = `${SCRIPT_URL}?action=download`;
-  downloadForm.target = "_blank";
-  let noteIdField = downloadForm.querySelector('input[name="note_id"]');
-  if (!noteIdField) {
-    noteIdField = document.createElement("input");
-    noteIdField.type = "hidden";
-    noteIdField.name = "note_id";
-    downloadForm.append(noteIdField);
+
+  const formUrl = new URL(GOOGLE_FORM_URL);
+  if (GOOGLE_FORM_NOTE_FIELD) {
+    formUrl.searchParams.set(`entry.${GOOGLE_FORM_NOTE_FIELD}`, `${note.title} — ${note.course}`);
   }
-  noteIdField.value = noteId;
-  downloadError.hidden = true;
-  downloadError.textContent = "";
-  downloadForm.reset();
-  noteIdField.value = noteId;
+  studentFormLink.href = formUrl.toString();
+  selectedNote.textContent = `Selected note: ${note.title}`;
+  submittedConfirmation.checked = false;
+  downloadFileLink.href = `./${note.file.split("/").map(encodeURIComponent).join("/")}`;
+  downloadFileLink.setAttribute("aria-disabled", "true");
+  downloadFileLink.setAttribute("tabindex", "-1");
   downloadDialog.showModal();
-  downloadForm.elements.name.focus();
 }
 
 noteList.addEventListener("click", (event) => {
   const button = event.target.closest("button[data-note-id]");
-  if (button) openDownloadDialog(button.dataset.noteId);
+  if (!button) return;
+  const note = notes.find((item) => item.id === button.dataset.noteId);
+  if (note) openDownloadDialog(note);
 });
 
-downloadForm.addEventListener("submit", () => {
-  submittingDownload = true;
-  submitDownload.disabled = true;
-  downloadError.hidden = true;
-  window.setTimeout(() => {
-    downloadDialog.close();
-    downloadForm.reset();
-    submittingDownload = false;
-    submitDownload.disabled = false;
-    loadNotes();
-  }, 2500);
+submittedConfirmation.addEventListener("change", () => {
+  downloadFileLink.setAttribute("aria-disabled", String(!submittedConfirmation.checked));
+  if (submittedConfirmation.checked) downloadFileLink.removeAttribute("tabindex");
+  else downloadFileLink.setAttribute("tabindex", "-1");
 });
-
-downloadDialog.addEventListener("close", () => {
-  if (!submittingDownload) downloadForm.reset();
+downloadFileLink.addEventListener("click", (event) => {
+  if (!submittedConfirmation.checked) {
+    event.preventDefault();
+    return;
+  }
+  downloadDialog.close();
 });
 document.querySelector("#close-download-dialog").addEventListener("click", () => downloadDialog.close());
 document.querySelector("#cancel-download").addEventListener("click", () => downloadDialog.close());

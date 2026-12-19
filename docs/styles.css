@@ -193,6 +193,10 @@ h2 { margin-bottom: 7px; font-size: 30px; font-weight: 600; letter-spacing: -1.5
 .submit-button { display: inline-flex; align-items: center; gap: 9px; border: 1px solid var(--green); background: var(--green); color: white; }
 .submit-button:disabled { opacity: .6; cursor: wait; }
 .submit-button span { font-size: 14px; }
+.student-form-link { min-height: 39px; margin: 0; padding: 0 12px; }
+.selected-note { margin: 0 0 17px; color: var(--green); font-size: 11px; font-weight: 700; }
+.download-file-link { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 37px; padding: 0 13px; border: 1px solid var(--green); border-radius: 4px; background: var(--green); color: white; font-size: 10px; font-weight: 700; text-decoration: none; }
+.download-file-link[aria-disabled="true"] { border-color: #d7ddd7; background: #e8ebe6; color: #929a93; pointer-events: none; }
 
 @media (max-width: 480px) {
   .download-form { padding: 22px 19px 19px; }

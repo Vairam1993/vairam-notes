@@ -1,55 +1,64 @@
-# Lecture notes — free setup
+# Lecture notes — free, no-code setup
 
-The public site runs on GitHub Pages. A Google Apps Script bound to a private
-Google Sheet records downloads, keeps per-note totals, and lets you export the
-sheet as Excel. PDFs are stored in Google Drive. This uses free account tiers
-and is subject to Google storage and Apps Script quotas.
+The public library is hosted by GitHub Pages. Students submit their details
+through a Google Form, whose responses are saved in a private Google Sheet.
+PDFs are hosted on GitHub Pages with the site. No Apps Script or paid hosting
+is used.
 
-## Set up the private Google Sheet
+## Set up the student-details form
 
-1. Create a Google Sheet in your own account. Keep it private.
-2. Open **Extensions → Apps Script**, replace the editor contents with
-   `apps-script/Code.gs`, and save.
-3. Return to the sheet and reload it. Choose **Lecture notes → Set up sheets**
-   from the new menu and approve the requested Google permissions.
-4. Add rows to the **Notes** tab with columns:
-   `Note ID | Title | Course | Description | Drive file ID | Updated`.
-   Use a lowercase, hyphen-separated ID, such as `week-1-introduction`.
-5. Upload each PDF to your Google Drive. Set sharing to **Anyone with the link
-   → Viewer**, then copy its file ID into the Notes tab. The file ID is the
-   text after `/d/` in its Drive URL.
-6. In Apps Script, choose **Deploy → New deployment → Web app**. Set **Execute
-   as** to *Me* and **Who has access** to *Anyone*, then deploy. Copy the web
-   app URL ending in `/exec`.
+1. Create a Google Form at <https://forms.new>.
+2. Add required short-answer questions for **Full name**, **Roll number**,
+   **Institution**, **Country**, and **Note requested**.
+3. Add a required checkbox or agreement question explaining that their details
+   and requested note are recorded and retained until you delete them.
+4. In the Form's **Responses** tab, choose **Link to Sheets** to save responses
+   in a spreadsheet. Keep that spreadsheet private.
+5. In the Form, choose **Send → Link**, copy the public responder URL, and set
+   `window.GOOGLE_FORM_URL` in `docs/config.js` to that URL. Commit the change.
 
-The spreadsheet stays private; students only see note titles and aggregate
-counts. The Apps Script web app runs as you and writes download rows to the
-sheet.
+Optional: to prefill the Note requested answer, find its `entry` number from
+Google Forms' **Get pre-filled link** feature. Set
+`window.GOOGLE_FORM_NOTE_FIELD` in `docs/config.js` to the digits after
+`entry.` in that generated link. If you skip this, students type the note title
+into the form themselves.
 
-## Connect and publish the site
+## Add PDFs and publish
 
-1. Open `docs/config.js` in the GitHub repository and set
-   `window.LECTURE_NOTES_SCRIPT_URL` to the Apps Script `/exec` URL. Save the
-   file.
-2. In the repository, open **Settings → Pages**. Choose **Deploy from a
-   branch**, then select `main` and `/docs`.
-3. The site address will be `https://vairam1993.github.io/vairam-notes/`.
+1. Put each PDF inside `docs/notes/` in this repository.
+2. Add an entry to `docs/notes.json`, for example:
 
-## Student records and Excel
+   ```json
+   [
+     {
+       "id": "week-1-introduction",
+       "title": "Week 1: Introduction",
+       "course": "Course name",
+       "description": "Topics covered in this lecture.",
+       "updated": "Dec 19, 2026",
+       "file": "notes/week-1-introduction.pdf",
+       "format": "PDF",
+       "size": 1250000
+     }
+   ]
+   ```
 
-Before each download, students enter their name, roll number, institution, and
-country and agree to the notice. Each submission adds a row to the private
-**Downloads** sheet and increments the per-note lifetime count in **Counts**.
-Records stay until you delete them. To get an Excel file, use **File → Download
-→ Microsoft Excel (.xlsx)** in the Google Sheet. Delete rows from **Downloads**
-when you no longer need the identifiable student data; **Counts** keeps the
-aggregate totals.
+3. Commit both the PDF and `docs/notes.json` to the repository.
+4. In repository **Settings → Pages**, choose **Deploy from a branch**, select
+   `main` and `/docs`, then save.
+5. The public site URL is
+   <https://vairam1993.github.io/vairam-notes/>.
 
-## Free-tier and access notes
+Only put lecture materials intended for public download in this repository.
+GitHub Pages files are public. Do not put student details or the response
+spreadsheet in GitHub.
 
-The setup has no monthly hosting charge within the free-tier quotas. Google
-Drive storage and Apps Script usage are limited by your account's free quota.
-For a student to open a PDF, Drive sharing must be **Anyone with the link**.
-That means this form logs downloads but is not strict access control: a student
-could share the Drive link and someone else could use it without submitting
-the form. The form does not collect an IP address.
+## Student records and counts
+
+The form opens before the download button becomes available in the page. The
+site cannot verify that a student submitted the form, and direct public file
+URLs can be shared, so this is an honor-system step rather than access control.
+GitHub Pages also cannot count downloads. Use the private Form response sheet
+to count requests by note, or download the spreadsheet as Excel using **File →
+Download → Microsoft Excel (.xlsx)**. Delete student rows when you no longer
+need the identifiable details.

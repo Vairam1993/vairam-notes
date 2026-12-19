@@ -132,7 +132,7 @@
       </footer>
     </div>
     <dialog class="download-dialog" id="download-dialog" aria-labelledby="download-title">
-      <form class="download-form" id="download-form" method="post">
+      <div class="download-form">
         <div class="dialog-heading">
           <div>
             <p class="section-kicker">BEFORE YOU DOWNLOAD</p>
@@ -140,23 +140,18 @@
           </div>
           <button class="dialog-close" type="button" id="close-download-dialog" aria-label="Close form">×</button>
         </div>
-        <p class="dialog-note">Please share your details so your instructor can keep track of course material access.</p>
-        <div class="student-fields">
-          <label>Full name<input name="name" autocomplete="name" maxlength="120" required /></label>
-          <label>Roll number<input name="roll_number" autocomplete="off" maxlength="80" required /></label>
-          <label>Institution<input name="institution" autocomplete="organization" maxlength="200" required /></label>
-          <label>Country<input name="country" autocomplete="country-name" maxlength="120" required /></label>
-        </div>
+        <p class="dialog-note">First, submit the short student details form. Then come back here to download the selected note.</p>
+        <p class="selected-note" id="selected-note"></p>
+        <a class="submit-button student-form-link" id="student-form-link" href="#" target="_blank" rel="noopener noreferrer">Open student details form <span aria-hidden="true">↗</span></a>
         <label class="consent-label">
-          <input type="checkbox" name="consent" value="yes" required />
-          <span>I agree that my details, the note downloaded, and the download time will be recorded for my instructor and kept until they delete the records.</span>
+          <input type="checkbox" id="submitted-confirmation" />
+          <span>I’ve submitted the form and understand that this honor-system step cannot verify my submission.</span>
         </label>
-        <p class="form-error" id="download-error" role="alert" hidden></p>
         <div class="dialog-actions">
           <button class="cancel-button" type="button" id="cancel-download">Cancel</button>
-          <button class="submit-button" type="submit" id="submit-download">Continue to download <span aria-hidden="true">→</span></button>
+          <a class="download-file-link" id="download-file-link" href="#" download aria-disabled="true">Download note <span aria-hidden="true">↓</span></a>
         </div>
-      </form>
+      </div>
     </dialog>
   </body>
 </html>
