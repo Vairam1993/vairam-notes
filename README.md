@@ -1,64 +1,46 @@
-# Lecture notes — free, no-code setup
+# Lecture notes — free setup
 
-The public library is hosted by GitHub Pages. Students submit their details
-through a Google Form, whose responses are saved in a private Google Sheet.
-PDFs are hosted on GitHub Pages with the site. No Apps Script or paid hosting
-is used.
+The public library runs on GitHub Pages. A Google Apps Script connected to a
+private Google Sheet records student details and shared download counts; PDFs
+are stored in Google Drive. Google free-account quotas apply.
 
-## Set up the student-details form
+## Spreadsheet and Apps Script
 
-1. Create a Google Form at <https://forms.new>.
-2. Add required short-answer questions for **Full name**, **Roll number**,
-   **Institution**, **Country**, and **Note requested**.
-3. Add a required checkbox or agreement question explaining that their details
-   and requested note are recorded and retained until you delete them.
-4. In the Form's **Responses** tab, choose **Link to Sheets** to save responses
-   in a spreadsheet. Keep that spreadsheet private.
-5. In the Form, choose **Send → Link**, copy the public responder URL, and set
-   `window.GOOGLE_FORM_URL` in `docs/config.js` to that URL. Commit the change.
+1. Create a Google Sheet and keep it private.
+2. Open **Extensions → Apps Script** and paste the contents of
+   `apps-script/Code.gs` into `Code.gs`.
+3. Save, return to the sheet, reload, and choose **Lecture notes → Set up
+   sheets**. Approve the Google permissions.
+4. On the **Notes** tab, add one row per note:
+   `Note ID | Title | Course | Description | Drive file ID | Updated`.
+   Use a unique lowercase, hyphen-separated note ID.
+5. Upload PDFs to Google Drive, set sharing to **Anyone with the link →
+   Viewer**, and copy each file ID into its Notes row.
+6. In Apps Script, choose **Deploy → New deployment → Web app**, select
+   **Execute as: Me** and **Who has access: Anyone**, then deploy.
+7. Copy the deployment URL ending in `/exec` into
+   `window.LECTURE_NOTES_SCRIPT_URL` in `docs/config.js`. Save the change.
 
-Optional: to prefill the Note requested answer, find its `entry` number from
-Google Forms' **Get pre-filled link** feature. Set
-`window.GOOGLE_FORM_NOTE_FIELD` in `docs/config.js` to the digits after
-`entry.` in that generated link. If you skip this, students type the note title
-into the form themselves.
+The Apps Script web app runs as you. Keep the spreadsheet private; students
+only see note titles and aggregate counts.
 
-## Add PDFs and publish
+## GitHub Pages
 
-1. Put each PDF inside `docs/notes/` in this repository.
-2. Add an entry to `docs/notes.json`, for example:
+GitHub Pages is enabled for the `main` branch `/docs` folder. The public URL is
+<https://vairam1993.github.io/vairam-notes/>.
 
-   ```json
-   [
-     {
-       "id": "week-1-introduction",
-       "title": "Week 1: Introduction",
-       "course": "Course name",
-       "description": "Topics covered in this lecture.",
-       "updated": "Dec 19, 2026",
-       "file": "notes/week-1-introduction.pdf",
-       "format": "PDF",
-       "size": 1250000
-     }
-   ]
-   ```
+## Student records and exports
 
-3. Commit both the PDF and `docs/notes.json` to the repository.
-4. In repository **Settings → Pages**, choose **Deploy from a branch**, select
-   `main` and `/docs`, then save.
-5. The public site URL is
-   <https://vairam1993.github.io/vairam-notes/>.
-
-Only put lecture materials intended for public download in this repository.
-GitHub Pages files are public. Do not put student details or the response
-spreadsheet in GitHub.
-
-## Student records and counts
-
-The form opens before the download button becomes available in the page. The
-site cannot verify that a student submitted the form, and direct public file
-URLs can be shared, so this is an honor-system step rather than access control.
-GitHub Pages also cannot count downloads. Use the private Form response sheet
-to count requests by note, or download the spreadsheet as Excel using **File →
+Students enter their name, roll number, institution, and country before each
+download and consent to having the note and time recorded. Download details
+are saved in the private **Downloads** sheet and aggregate per-note totals in
+**Counts**. Export the records as Excel from the spreadsheet using **File →
 Download → Microsoft Excel (.xlsx)**. Delete student rows when you no longer
-need the identifiable details.
+need identifiable details; the Counts sheet keeps aggregate totals.
+
+## Access and storage
+
+The PDF must be shared as **Anyone with the link** for students to download.
+This logs downloads through the site, but a student can still share the Drive
+link. The Apps Script workflow doesn't provide strict access control. The
+GitHub-hosted copy of a PDF, if present, is also public.

@@ -8,12 +8,6 @@
       content="Browse and download lecture notes, study guides, and course materials."
     />
     <title>Lecture notes — your course library</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
     <link rel="stylesheet" href="./styles.css" />
     <script src="./config.js"></script>
     <script src="./app.js" defer></script>
@@ -32,9 +26,7 @@
         </a>
         <nav class="top-nav" aria-label="Main navigation">
           <a class="nav-link active" href="#library">Library</a>
-          <a class="nav-link" href="#about">About</a>
         </nav>
-        <a class="teacher-link" href="#about">For my students <span aria-hidden="true">↗</span></a>
       </header>
 
       <main>
@@ -109,15 +101,6 @@
           <p class="load-error" id="load-error" role="alert" hidden>We couldn't load the notes right now. Please refresh the page to try again.</p>
         </section>
 
-        <section class="about-strip" id="about">
-          <div class="about-mark" aria-hidden="true">✳</div>
-          <div>
-            <p class="section-kicker">A NOTE FROM YOUR INSTRUCTOR</p>
-            <h2>Good notes make great questions.</h2>
-            <p>These materials are here to help you review, revisit, and find your own way through the ideas we explore together.</p>
-          </div>
-          <a class="back-to-top" href="#top" aria-label="Back to top">↑</a>
-        </section>
       </main>
 
       <footer class="footer">
@@ -132,7 +115,7 @@
       </footer>
     </div>
     <dialog class="download-dialog" id="download-dialog" aria-labelledby="download-title">
-      <div class="download-form">
+      <form class="download-form" id="download-form" method="post">
         <div class="dialog-heading">
           <div>
             <p class="section-kicker">BEFORE YOU DOWNLOAD</p>
@@ -140,18 +123,23 @@
           </div>
           <button class="dialog-close" type="button" id="close-download-dialog" aria-label="Close form">×</button>
         </div>
-        <p class="dialog-note">First, submit the short student details form. Then come back here to download the selected note.</p>
-        <p class="selected-note" id="selected-note"></p>
-        <a class="submit-button student-form-link" id="student-form-link" href="#" target="_blank" rel="noopener noreferrer">Open student details form <span aria-hidden="true">↗</span></a>
+        <p class="dialog-note">Please share your details so your instructor can record access to course materials.</p>
+        <div class="student-fields">
+          <label>Full name<input name="name" autocomplete="name" maxlength="120" required /></label>
+          <label>Roll number<input name="roll_number" autocomplete="off" maxlength="80" required /></label>
+          <label>Institution<input name="institution" autocomplete="organization" maxlength="200" required /></label>
+          <label>Country<input name="country" autocomplete="country-name" maxlength="120" required /></label>
+        </div>
         <label class="consent-label">
-          <input type="checkbox" id="submitted-confirmation" />
-          <span>I’ve submitted the form and understand that this honor-system step cannot verify my submission.</span>
+          <input type="checkbox" name="consent" value="yes" required />
+          <span>I agree that my details, the note downloaded, and the download time will be recorded for my instructor and kept until they delete the records.</span>
         </label>
+        <p class="form-error" id="download-error" role="alert" hidden></p>
         <div class="dialog-actions">
           <button class="cancel-button" type="button" id="cancel-download">Cancel</button>
-          <a class="download-file-link" id="download-file-link" href="#" download aria-disabled="true">Download note <span aria-hidden="true">↓</span></a>
+          <button class="submit-button" type="submit" id="submit-download">Continue to download <span aria-hidden="true">→</span></button>
         </div>
-      </div>
+      </form>
     </dialog>
   </body>
 </html>
