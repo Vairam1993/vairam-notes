@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Browse and download lecture notes, study guides, and course materials."
+    />
+    <title>Lecture notes — your course library</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./config.js"></script>
+    <script src="./app.js" defer></script>
+  </head>
+  <body id="top">
+    <div class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="Lecture notes home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M5 4.75A2.75 2.75 0 0 1 7.75 2H20v17H7.75A2.75 2.75 0 0 0 5 21.75v-17Z" />
+              <path d="M5 5v16.75M9 6h7M9 10h7" />
+            </svg>
+          </span>
+          <span>class<span class="brand-dot">.</span>notes</span>
+        </a>
+        <nav class="top-nav" aria-label="Main navigation">
+          <a class="nav-link active" href="#library">Library</a>
+          <a class="nav-link" href="#about">About</a>
+        </nav>
+        <a class="teacher-link" href="#about">For my students <span aria-hidden="true">↗</span></a>
+      </header>
+
+      <main>
+        <section class="hero" aria-labelledby="hero-title">
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="live-dot"></span> YOUR COURSE, ALL IN ONE PLACE</div>
+            <h1 id="hero-title">A little clarity<br />goes a <span>long way.</span></h1>
+            <p class="hero-description">
+              Your lecture notes, ready when you are. Find what you need, download it, and get back to learning.
+            </p>
+            <a class="hero-cta" href="#library">Explore the library <span aria-hidden="true">↓</span></a>
+            <div class="hero-trust">
+              <span class="trust-icon" aria-hidden="true">✓</span>
+              <span>Made for our class, shared with care</span>
+            </div>
+          </div>
+
+          <div class="hero-art" aria-hidden="true">
+            <div class="sun-orbit orbit-one"></div>
+            <div class="sun-orbit orbit-two"></div>
+            <div class="art-sun"></div>
+            <div class="art-paper paper-back"></div>
+            <div class="art-paper paper-front">
+              <div class="paper-topline"><span>LECTURE NOTES</span><span class="paper-page">01 / 06</span></div>
+              <div class="paper-title">Ideas worth<br />keeping.</div>
+              <div class="paper-rule"></div>
+              <div class="paper-lines"><i></i><i></i><i></i><i></i></div>
+              <div class="paper-sketch">
+                <span class="sketch-circle"></span><span class="sketch-line"></span>
+                <span class="sketch-line short"></span>
+              </div>
+              <div class="paper-footer"><span>YOUR COURSE LIBRARY</span><span>2026</span></div>
+            </div>
+            <span class="art-spark spark-one">✳</span>
+            <span class="art-spark spark-two">✳</span>
+            <div class="art-caption"><span class="caption-dot"></span> Notes for your next big idea</div>
+          </div>
+        </section>
+
+        <section class="library-section" id="library" aria-labelledby="library-title">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">THE GOOD STUFF</p>
+              <h2 id="library-title">Your notes library<span class="heading-period">.</span></h2>
+              <p class="section-subtitle">Everything we cover, ready to take with you.</p>
+            </div>
+            <div class="library-count"><span id="note-count">—</span> <span id="note-count-label">resources</span></div>
+          </div>
+
+          <div class="library-toolbar">
+            <label class="search-box">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.2 4.2"></path></svg>
+              <input id="search" type="search" placeholder="Search topics, courses..." autocomplete="off" />
+              <span class="search-shortcut" aria-hidden="true">⌘ K</span>
+            </label>
+            <label class="filter-label" for="course-filter">SHOWING</label>
+            <select id="course-filter" aria-label="Filter by course">
+              <option value="all">All courses</option>
+            </select>
+          </div>
+
+          <div class="note-list" id="note-list" aria-live="polite">
+            <div class="loading-state"><span class="loader"></span> Gathering your notes...</div>
+          </div>
+          <div class="empty-state" id="empty-state" hidden>
+            <span class="empty-icon" aria-hidden="true">
+              <svg viewBox="0 0 40 40" fill="none"><path d="M9 7.5A3.5 3.5 0 0 1 12.5 4H31v25H12.5A3.5 3.5 0 0 0 9 32.5v-25Z"/><path d="M9 8v24.5M15 12h10M15 17h10M15 22h7"/></svg>
+            </span>
+            <h3 id="empty-title">Your next study session starts here.</h3>
+            <p id="empty-description">No notes have been added just yet. Check back soon for fresh material from class.</p>
+          </div>
+          <p class="load-error" id="load-error" role="alert" hidden>We couldn't load the notes right now. Please refresh the page to try again.</p>
+        </section>
+
+        <section class="about-strip" id="about">
+          <div class="about-mark" aria-hidden="true">✳</div>
+          <div>
+            <p class="section-kicker">A NOTE FROM YOUR INSTRUCTOR</p>
+            <h2>Good notes make great questions.</h2>
+            <p>These materials are here to help you review, revisit, and find your own way through the ideas we explore together.</p>
+          </div>
+          <a class="back-to-top" href="#top" aria-label="Back to top">↑</a>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <a class="brand footer-brand" href="./" aria-label="Class notes home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M5 4.75A2.75 2.75 0 0 1 7.75 2H20v17H7.75A2.75 2.75 0 0 0 5 21.75v-17Z"/><path d="M5 5v16.75M9 6h7M9 10h7"/></svg>
+          </span>
+          <span>class<span class="brand-dot">.</span>notes</span>
+        </a>
+        <span>Keep learning. Keep asking.</span>
+        <span class="footer-year">© 2026</span>
+      </footer>
+    </div>
+    <dialog class="download-dialog" id="download-dialog" aria-labelledby="download-title">
+      <form class="download-form" id="download-form" method="post">
+        <div class="dialog-heading">
+          <div>
+            <p class="section-kicker">BEFORE YOU DOWNLOAD</p>
+            <h2 id="download-title">A quick check-in<span class="heading-period">.</span></h2>
+          </div>
+          <button class="dialog-close" type="button" id="close-download-dialog" aria-label="Close form">×</button>
+        </div>
+        <p class="dialog-note">Please share your details so your instructor can keep track of course material access.</p>
+        <div class="student-fields">
+          <label>Full name<input name="name" autocomplete="name" maxlength="120" required /></label>
+          <label>Roll number<input name="roll_number" autocomplete="off" maxlength="80" required /></label>
+          <label>Institution<input name="institution" autocomplete="organization" maxlength="200" required /></label>
+          <label>Country<input name="country" autocomplete="country-name" maxlength="120" required /></label>
+        </div>
+        <label class="consent-label">
+          <input type="checkbox" name="consent" value="yes" required />
+          <span>I agree that my details, the note downloaded, and the download time will be recorded for my instructor and kept until they delete the records.</span>
+        </label>
+        <p class="form-error" id="download-error" role="alert" hidden></p>
+        <div class="dialog-actions">
+          <button class="cancel-button" type="button" id="cancel-download">Cancel</button>
+          <button class="submit-button" type="submit" id="submit-download">Continue to download <span aria-hidden="true">→</span></button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

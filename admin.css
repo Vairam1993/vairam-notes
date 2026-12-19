@@ -1,0 +1,16 @@
+:root { color-scheme: light; font-family: system-ui, sans-serif; color: #1c2926; background: #fbfaf7; }
+* { box-sizing: border-box; }
+body { max-width: 760px; margin: 0 auto; padding: 36px 20px; }
+h1 { margin: 0 0 8px; font-size: 30px; letter-spacing: -1px; }
+p { color: #65726a; line-height: 1.6; }
+section { margin-top: 24px; padding: 24px; border: 1px solid #e1e7e1; border-radius: 8px; background: white; }
+h2 { margin: 0 0 8px; font-size: 18px; }
+label { display: grid; gap: 7px; margin-top: 14px; color: #536258; font-size: 13px; font-weight: 650; }
+input, textarea { width: 100%; padding: 10px 11px; border: 1px solid #dce4dd; border-radius: 5px; font: inherit; }
+input[type=file] { padding: 8px; }
+button, .export-link { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; margin-top: 16px; padding: 0 14px; border: 0; border-radius: 5px; background: #245c4b; color: white; font: inherit; font-size: 13px; font-weight: 700; text-decoration: none; cursor: pointer; }
+button:disabled { opacity: .6; cursor: wait; }
+.delete-button { background: #a54b37; }
+.status { min-height: 20px; margin: 12px 0 0; font-size: 13px; }
+.privacy { padding: 12px 14px; border-radius: 5px; background: #f0f3ed; font-size: 12px; }
+.divider { height: 1px; margin: 22px 0; border: 0; background: #e8ece8; }
