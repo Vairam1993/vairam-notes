@@ -80,7 +80,9 @@ function getNotes_() {
   return noteRows.slice(1)
     .filter((row) => row[0] && row[1] && row[2] && row[4])
     .map((row) => {
-      const file = DriveApp.getFileById(String(row[4]).trim());
+      const fileId = driveFileId_(row[4]);
+      if (!fileId) throw new Error("The Notes row has an invalid Google Drive file ID or URL.");
+      const file = DriveApp.getFileById(fileId);
       const updated = row[5] instanceof Date
         ? Utilities.formatDate(row[5], Session.getScriptTimeZone(), "MMM d, yyyy")
         : String(row[5] || "");
@@ -134,7 +136,11 @@ function doPost(event) {
     }
 
     stage = "checking access to the PDF";
-    const file = DriveApp.getFileById(String(note[4]).trim());
+    const fileId = driveFileId_(note[4]);
+    if (!fileId) {
+      return HtmlService.createHtmlOutput("<h2>Invalid file link</h2><p>Please contact your instructor.</p>");
+    }
+    const file = DriveApp.getFileById(fileId);
     if (file.isTrashed()) {
       return HtmlService.createHtmlOutput("<h2>Note unavailable</h2><p>Please contact your instructor.</p>");
     }
@@ -165,7 +171,6 @@ function doPost(event) {
     }
 
     stage = "preparing the download page";
-    const fileId = String(note[4]).trim();
     const downloadUrl = `https://drive.google.com/uc?export=download&id=${encodeURIComponent(fileId)}`;
     return HtmlService.createHtmlOutput(
       `<main style="font:16px Aptos,Segoe UI,sans-serif;max-width:560px;margin:48px auto;padding:24px;color:#18263b">`
@@ -186,6 +191,21 @@ function cleanField_(value, maximumLength) {
   const field = String(value || "").trim();
   if (!field || field.length > maximumLength || /[\u0000-\u001f\u007f]/.test(field)) return "";
   return field;
+}
+
+function driveFileId_(value) {
+  const input = String(value || "").trim();
+  const fileUrlMatch = input.match(
+    /^https:\/\/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]+)(?:\/|$)/i,
+  );
+  if (fileUrlMatch) return fileUrlMatch[1];
+
+  const queryUrlMatch = input.match(
+    /^https:\/\/drive\.google\.com\/(?:open|uc)\?(?:[^#]*&)?id=([A-Za-z0-9_-]+)/i,
+  );
+  if (queryUrlMatch) return queryUrlMatch[1];
+
+  return /^[A-Za-z0-9_-]{10,}$/.test(input) ? input : "";
 }
 
 function safeSheetText_(value) {

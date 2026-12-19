@@ -14,8 +14,9 @@ are stored in Google Drive. Google free-account quotas apply.
 4. On the **Notes** tab, add one row per note:
    `Note ID | Title | Course | Description | Drive file ID | Updated`.
    Use a unique lowercase, hyphen-separated note ID.
-5. Upload PDFs to Google Drive, set sharing to **Anyone with the link →
-   Viewer**, and copy each file ID into its Notes row.
+5. Upload PDFs to Google Drive and set sharing to **Anyone with the link →
+   Viewer**. In the Notes row, you can paste either the file ID or its sharing
+   link (for example `https://drive.google.com/file/d/FILE_ID/view`).
 6. In Apps Script, choose **Deploy → New deployment → Web app**, select
    **Execute as: Me** and **Who has access: Anyone**, then deploy.
 7. Copy the deployment URL ending in `/exec` into
