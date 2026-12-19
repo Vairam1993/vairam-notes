@@ -45,3 +45,40 @@ The PDF must be shared as **Anyone with the link** for students to download.
 This logs downloads through the site, but a student can still share the Drive
 link. The Apps Script workflow doesn't provide strict access control. The
 GitHub-hosted copy of a PDF, if present, is also public.
+
+## Module quizzes
+
+The **Quizzes** link opens a separate page. Add quiz titles and questions in
+`docs/quizzes.json`; each title can have up to five modules and no more than 50
+questions in total across its modules. A question uses a zero-based answer
+index:
+
+```json
+{
+  "modules": [
+    { "id": "1", "name": "Module 1" },
+    { "id": "2", "name": "Module 2" },
+    { "id": "3", "name": "Module 3" },
+    { "id": "4", "name": "Module 4" },
+    { "id": "5", "name": "Module 5" }
+  ],
+  "titles": {
+    "Quiz title": {
+      "1": [
+        {
+          "question": "Example question?",
+          "options": ["First choice", "Second choice"],
+          "answer": 0,
+          "explanation": "Why the first choice is correct."
+        }
+      ],
+      "2": []
+    }
+  }
+}
+```
+
+Students answer one question at a time. Each module quiz has a five-minute
+timer; correct answers and explanations appear after completion. The score card
+is displayed on screen for students to capture with a screenshot; it is not
+downloaded or stored by the site.

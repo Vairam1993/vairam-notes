@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Take timed module quizzes and review your answers." />
+    <title>Module quizzes — class notes</title>
+    <link rel="stylesheet" href="./styles.css?v=4" />
+    <script src="./quizzes.js?v=1" defer></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="Lecture notes home">
+          <img class="brand-logo" src="./assets/logo-vaira-vignesh.png" alt="Dr. R. Vaira Vignesh — Corrosion is a Bliss" />
+        </a>
+        <nav class="top-nav" aria-label="Main navigation">
+          <a class="nav-link" href="./index.html#about">About</a>
+          <a class="nav-link" href="./index.html#library">Library</a>
+          <a class="nav-link active" href="./quizzes.html" aria-current="page">Quizzes</a>
+        </nav>
+      </header>
+
+      <main class="quiz-page">
+        <section class="quiz-section" aria-labelledby="quiz-title">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">TEST YOUR UNDERSTANDING</p>
+              <h1 id="quiz-title">Module quizzes<span class="heading-period">.</span></h1>
+              <p class="section-subtitle">Choose a quiz title and module. Each quiz has a five-minute time limit.</p>
+            </div>
+          </div>
+
+          <div class="quiz-shell">
+            <div class="quiz-setup" id="quiz-setup">
+              <div class="quiz-fields">
+                <label>Quiz title
+                  <select id="quiz-title-select" aria-label="Select quiz title">
+                    <option value="">Loading quiz titles…</option>
+                  </select>
+                </label>
+                <label>Module
+                  <select id="quiz-module" aria-label="Select quiz module" disabled>
+                    <option value="">Select a title first</option>
+                  </select>
+                </label>
+                <label>Student name
+                  <input id="quiz-name" maxlength="120" autocomplete="name" placeholder="Full name" required />
+                </label>
+                <label>Roll number
+                  <input id="quiz-roll" maxlength="80" autocomplete="off" placeholder="Roll number" required />
+                </label>
+              </div>
+              <p class="quiz-error" id="quiz-error" role="alert" hidden></p>
+              <button class="quiz-start" id="quiz-start" type="button">Start quiz <span aria-hidden="true">→</span></button>
+            </div>
+
+            <div class="quiz-player" id="quiz-player" hidden>
+              <div class="quiz-player-top">
+                <div class="quiz-progress">
+                  <span id="quiz-progress-label">Question 1</span>
+                  <div class="quiz-progress-track"><span id="quiz-progress-bar"></span></div>
+                </div>
+                <div class="quiz-timer" id="quiz-timer" role="timer" aria-live="off">05:00</div>
+              </div>
+              <h2 id="quiz-question"></h2>
+              <div class="quiz-options" id="quiz-options"></div>
+              <p class="quiz-error" id="quiz-answer-error" role="alert" hidden>Select an answer before continuing.</p>
+              <div class="quiz-actions">
+                <button class="quiz-secondary" id="quiz-back" type="button">Back</button>
+                <button class="quiz-start" id="quiz-next" type="button">Next <span aria-hidden="true">→</span></button>
+              </div>
+            </div>
+
+            <section class="quiz-result" id="quiz-result" aria-labelledby="quiz-score" hidden>
+              <div class="score-card" id="score-card">
+                <p class="section-kicker">QUIZ SCORE CARD</p>
+                <h2 id="quiz-score"></h2>
+                <p id="quiz-student-result"></p>
+                <p id="quiz-title-result"></p>
+                <p id="quiz-module-result"></p>
+                <p id="quiz-time-result"></p>
+                <p class="screenshot-hint">Take a screenshot to keep your score card.</p>
+              </div>
+              <div class="answer-review">
+                <h3>Answer review</h3>
+                <p>Your answers and the correct answers are shown below.</p>
+                <ol id="answer-review-list"></ol>
+              </div>
+              <div class="quiz-result-actions">
+                <button class="quiz-secondary" id="quiz-restart" type="button">Take another quiz</button>
+              </div>
+            </section>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <a class="brand footer-brand" href="./" aria-label="Lecture notes home">
+          <img class="footer-logo" src="./assets/logo-vaira-vignesh.png" alt="Dr. R. Vaira Vignesh" />
+        </a>
+        <span>Determine and Dedicate</span>
+        <span class="footer-year">© 2026</span>
+      </footer>
+    </div>
+  </body>
+</html>
