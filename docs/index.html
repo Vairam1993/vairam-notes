@@ -16,16 +16,12 @@
     <div class="page-shell">
       <header class="topbar">
         <a class="brand" href="./" aria-label="Lecture notes home">
-          <span class="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none">
-              <path d="M5 4.75A2.75 2.75 0 0 1 7.75 2H20v17H7.75A2.75 2.75 0 0 0 5 21.75v-17Z" />
-              <path d="M5 5v16.75M9 6h7M9 10h7" />
-            </svg>
-          </span>
-          <span>class<span class="brand-dot">.</span>notes</span>
+          <img class="brand-logo" src="./assets/logo-vaira-vignesh.png" alt="Dr. R. Vaira Vignesh — Corrosion is a Bliss" />
         </a>
         <nav class="top-nav" aria-label="Main navigation">
           <a class="nav-link active" href="#library">Library</a>
+          <a class="nav-link" href="#quizzes">Quizzes</a>
+          <a class="nav-link" href="#about">About</a>
         </nav>
       </header>
 
@@ -66,6 +62,42 @@
           </div>
         </section>
 
+        <section class="about-section" id="about" aria-labelledby="about-title">
+          <div class="about-heading">
+            <p class="section-kicker">ABOUT THE INSTRUCTOR</p>
+            <h2 id="about-title">Dr. R. Vaira Vignesh<span class="heading-period">.</span></h2>
+          </div>
+          <div class="about-layout">
+            <div class="about-logo">
+              <img src="./assets/logo-vaira-vignesh.png" alt="Dr. R. Vaira Vignesh logo" />
+            </div>
+            <div class="about-copy">
+              <p class="about-lead">Associate Professor | Mechanical Engineering | Materials and Manufacturing Researcher</p>
+              <p>
+                Dr. R. Vaira Vignesh is an Associate Professor in the Department of Mechanical Engineering at
+                Amrita Vishwa Vidyapeetham, Coimbatore. He earned his Ph.D. in Engineering for research on
+                magnesium-based biodegradable implant materials and is recognized among the world's top 2%
+                scientists in the 2024 and 2026 Stanford–Elsevier lists.
+              </p>
+              <p>
+                He established and contributes to the Friction Stir Welding and Materials Processing laboratories.
+                His work focuses on solid-state processing and welding, surface engineering, powder metallurgy,
+                advanced alloys, ceramic–metal joining, and sustainable materials.
+              </p>
+              <div class="about-facts">
+                <div><strong>150+</strong><span>journal publications</span></div>
+                <div><strong>2</strong><span>published books</span></div>
+                <div><strong>10+</strong><span>book chapters</span></div>
+                <div><strong>1</strong><span>granted patent</span></div>
+              </div>
+              <p>
+                He has received national and institutional research awards, including the Chancellor's Publication
+                Award, Innovation Award, and recognitions for excellence in research and teaching.
+              </p>
+            </div>
+          </div>
+        </section>
+
         <section class="library-section" id="library" aria-labelledby="library-title">
           <div class="section-heading">
             <div>
@@ -101,14 +133,74 @@
           <p class="load-error" id="load-error" role="alert" hidden>We couldn't load the notes right now. Please refresh the page to try again.</p>
         </section>
 
+        <section class="quiz-section" id="quizzes" aria-labelledby="quiz-title">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">TEST YOUR UNDERSTANDING</p>
+              <h2 id="quiz-title">Module quizzes<span class="heading-period">.</span></h2>
+              <p class="section-subtitle">Choose a course and one of five modules.</p>
+            </div>
+          </div>
+
+          <div class="quiz-shell" id="quiz-shell">
+            <div class="quiz-setup" id="quiz-setup">
+              <div class="quiz-fields">
+                <label>Course
+                  <select id="quiz-course" aria-label="Select quiz course">
+                    <option value="">Select a course</option>
+                  </select>
+                </label>
+                <label>Module
+                  <select id="quiz-module" aria-label="Select quiz module">
+                    <option value="">Select a module</option>
+                    <option value="1">Module 1</option>
+                    <option value="2">Module 2</option>
+                    <option value="3">Module 3</option>
+                    <option value="4">Module 4</option>
+                    <option value="5">Module 5</option>
+                  </select>
+                </label>
+                <label>Student name
+                  <input id="quiz-name" maxlength="120" autocomplete="name" placeholder="Full name" />
+                </label>
+                <label>Roll number
+                  <input id="quiz-roll" maxlength="80" autocomplete="off" placeholder="Roll number" />
+                </label>
+              </div>
+              <p class="quiz-error" id="quiz-error" role="alert" hidden></p>
+              <button class="quiz-start" id="quiz-start" type="button">Start quiz <span aria-hidden="true">→</span></button>
+            </div>
+
+            <div class="quiz-player" id="quiz-player" hidden>
+              <div class="quiz-progress">
+                <span id="quiz-progress-label">Question 1</span>
+                <div class="quiz-progress-track"><span id="quiz-progress-bar"></span></div>
+              </div>
+              <h3 id="quiz-question"></h3>
+              <div class="quiz-options" id="quiz-options"></div>
+              <div class="quiz-actions">
+                <button class="quiz-secondary" id="quiz-back" type="button">Back</button>
+                <button class="quiz-start" id="quiz-next" type="button">Next <span aria-hidden="true">→</span></button>
+              </div>
+            </div>
+
+            <div class="quiz-result" id="quiz-result" hidden>
+              <p class="section-kicker">QUIZ COMPLETED</p>
+              <h3 id="quiz-score"></h3>
+              <p id="quiz-result-message"></p>
+              <div class="quiz-result-actions">
+                <button class="quiz-start" id="quiz-download" type="button">Download score card</button>
+                <button class="quiz-secondary" id="quiz-restart" type="button">Take another quiz</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
       </main>
 
       <footer class="footer">
         <a class="brand footer-brand" href="./" aria-label="Class notes home">
-          <span class="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none"><path d="M5 4.75A2.75 2.75 0 0 1 7.75 2H20v17H7.75A2.75 2.75 0 0 0 5 21.75v-17Z"/><path d="M5 5v16.75M9 6h7M9 10h7"/></svg>
-          </span>
-          <span>class<span class="brand-dot">.</span>notes</span>
+          <img class="footer-logo" src="./assets/logo-vaira-vignesh.png" alt="Dr. R. Vaira Vignesh" />
         </a>
         <span>Keep learning. Keep asking.</span>
         <span class="footer-year">© 2026</span>
